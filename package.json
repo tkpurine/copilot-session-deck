@@ -1,0 +1,421 @@
+{
+  "name": "copilot-session-deck",
+  "displayName": "Copilot Session Deck (Multi-SSH & Fork Tree)",
+  "description": "Lightweight, generic VS Code extension to manage GitHub Copilot CLI sessions across multiple SSH hosts with visual Fork Trees, parallel integrated terminals, remote file editing, and Git diffs.",
+  "version": "0.1.0",
+  "publisher": "local-dev",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization",
+    "SCM Providers"
+  ],
+  "keywords": [
+    "copilot",
+    "copilot-cli",
+    "ssh",
+    "fork",
+    "session-manager",
+    "terminal",
+    "tree"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "copilot-session-deck",
+          "title": "Copilot Deck",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "copilot-session-deck": [
+        {
+          "id": "copilotDeck.sessions",
+          "name": "Sessions & Fork Tree",
+          "contextualTitle": "Copilot Sessions"
+        },
+        {
+          "id": "copilotDeck.remoteFiles",
+          "name": "Remote Files & Git Diff",
+          "contextualTitle": "Remote Workspace"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "copilotDeck.refresh",
+        "title": "Refresh All Hosts",
+        "category": "Copilot Deck",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "copilotDeck.openGraph",
+        "title": "Open Fork Tree Graph",
+        "category": "Copilot Deck",
+        "icon": "$(type-hierarchy-sub)"
+      },
+      {
+        "command": "copilotDeck.manageHosts",
+        "title": "Manage SSH Hosts",
+        "category": "Copilot Deck",
+        "icon": "$(remote-explorer)"
+      },
+      {
+        "command": "copilotDeck.toggleGroupByRepo",
+        "title": "Toggle Group by Repository",
+        "category": "Copilot Deck",
+        "icon": "$(repo)"
+      },
+      {
+        "command": "copilotDeck.newSession",
+        "title": "New Copilot Session",
+        "category": "Copilot Deck",
+        "icon": "$(add)"
+      },
+      {
+        "command": "copilotDeck.resumeSession",
+        "title": "Resume Session in Terminal",
+        "category": "Copilot Deck",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "copilotDeck.resumeSessionSplit",
+        "title": "Resume Session (Split Side-by-Side)",
+        "category": "Copilot Deck",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "copilotDeck.forkSession",
+        "title": "Fork Session into New Terminal",
+        "category": "Copilot Deck",
+        "icon": "$(repo-forked)"
+      },
+      {
+        "command": "copilotDeck.inspectSession",
+        "title": "Inspect Session Transcript & Fork Graph",
+        "category": "Copilot Deck",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "copilotDeck.setParentSession",
+        "title": "Set Parent Session (Link Fork)...",
+        "category": "Copilot Deck",
+        "icon": "$(link)"
+      },
+      {
+        "command": "copilotDeck.unlinkParentSession",
+        "title": "Unlink from Parent (Make Root)",
+        "category": "Copilot Deck",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "copilotDeck.editSessionNote",
+        "title": "Edit Label / Note / Tag...",
+        "category": "Copilot Deck",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "copilotDeck.togglePinSession",
+        "title": "Pin / Unpin Session",
+        "category": "Copilot Deck",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "copilotDeck.copyResumeCommand",
+        "title": "Copy Resume Command",
+        "category": "Copilot Deck",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "copilotDeck.browseSessionFiles",
+        "title": "Browse Remote Files & Git Diff",
+        "category": "Copilot Deck",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "copilotDeck.openRemoteFile",
+        "title": "Open Remote File",
+        "category": "Copilot Deck"
+      },
+      {
+        "command": "copilotDeck.openRemoteDiff",
+        "title": "Open Remote Git Diff",
+        "category": "Copilot Deck",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "copilotDeck.refreshRemoteFiles",
+        "title": "Refresh Remote Files",
+        "category": "Copilot Deck",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "copilotDeck.openCustomRemoteDir",
+        "title": "Open Custom Remote Directory...",
+        "category": "Copilot Deck",
+        "icon": "$(folder-library)"
+      },
+      {
+        "command": "copilotDeck.newRemoteFile",
+        "title": "New Remote File...",
+        "category": "Copilot Deck",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "copilotDeck.quickSwitch",
+        "title": "Quick Switch Session (All Hosts)",
+        "category": "Copilot Deck",
+        "icon": "$(search)"
+      },
+      {
+        "command": "copilotDeck.openHostShell",
+        "title": "Open Plain SSH Shell",
+        "category": "Copilot Deck",
+        "icon": "$(terminal-bash)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "copilotDeck.openGraph",
+          "when": "view == copilotDeck.sessions",
+          "group": "navigation@1"
+        },
+        {
+          "command": "copilotDeck.quickSwitch",
+          "when": "view == copilotDeck.sessions",
+          "group": "navigation@2"
+        },
+        {
+          "command": "copilotDeck.manageHosts",
+          "when": "view == copilotDeck.sessions",
+          "group": "navigation@3"
+        },
+        {
+          "command": "copilotDeck.toggleGroupByRepo",
+          "when": "view == copilotDeck.sessions",
+          "group": "navigation@4"
+        },
+        {
+          "command": "copilotDeck.refresh",
+          "when": "view == copilotDeck.sessions",
+          "group": "navigation@5"
+        },
+        {
+          "command": "copilotDeck.openCustomRemoteDir",
+          "when": "view == copilotDeck.remoteFiles",
+          "group": "navigation@1"
+        },
+        {
+          "command": "copilotDeck.refreshRemoteFiles",
+          "when": "view == copilotDeck.remoteFiles",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "copilotDeck.newSession",
+          "when": "view == copilotDeck.sessions && viewItem == host",
+          "group": "inline@1"
+        },
+        {
+          "command": "copilotDeck.openHostShell",
+          "when": "view == copilotDeck.sessions && viewItem == host",
+          "group": "inline@2"
+        },
+        {
+          "command": "copilotDeck.resumeSession",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "inline@1"
+        },
+        {
+          "command": "copilotDeck.forkSession",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "inline@2"
+        },
+        {
+          "command": "copilotDeck.browseSessionFiles",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "inline@3"
+        },
+        {
+          "command": "copilotDeck.resumeSessionSplit",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "1_terminal@1"
+        },
+        {
+          "command": "copilotDeck.inspectSession",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "1_terminal@2"
+        },
+        {
+          "command": "copilotDeck.setParentSession",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "2_lineage@1"
+        },
+        {
+          "command": "copilotDeck.unlinkParentSession",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session_child/",
+          "group": "2_lineage@2"
+        },
+        {
+          "command": "copilotDeck.editSessionNote",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "3_meta@1"
+        },
+        {
+          "command": "copilotDeck.togglePinSession",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "3_meta@2"
+        },
+        {
+          "command": "copilotDeck.copyResumeCommand",
+          "when": "view == copilotDeck.sessions && viewItem =~ /^session/",
+          "group": "4_util@1"
+        },
+        {
+          "command": "copilotDeck.newRemoteFile",
+          "when": "view == copilotDeck.remoteFiles && viewItem == remoteDir",
+          "group": "inline@1"
+        },
+        {
+          "command": "copilotDeck.openRemoteDiff",
+          "when": "view == copilotDeck.remoteFiles && viewItem == remoteGitChange",
+          "group": "inline@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "copilotDeck.quickSwitch",
+        "key": "ctrl+alt+k",
+        "mac": "cmd+alt+k"
+      },
+      {
+        "command": "copilotDeck.openGraph",
+        "key": "ctrl+alt+g",
+        "mac": "cmd+alt+g"
+      }
+    ],
+    "configuration": {
+      "title": "Copilot Session Deck",
+      "properties": {
+        "copilotDeck.includeLocal": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include the local machine as a host alongside SSH hosts."
+        },
+        "copilotDeck.enabledSshHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "List of SSH host aliases (from ~/.ssh/config or user@host) to monitor. Leave empty to pick hosts via 'Manage SSH Hosts'."
+        },
+        "copilotDeck.customHosts": {
+          "type": "array",
+          "default": [],
+          "description": "Custom host profiles with optional custom copilotHome, cliCommand, color, or defaultCwd.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "sshTarget": { "type": "string" },
+              "port": { "type": "number" },
+              "identityFile": { "type": "string" },
+              "copilotHome": { "type": "string" },
+              "cliCommand": { "type": "string" },
+              "defaultCwd": { "type": "string" },
+              "color": { "type": "string" }
+            },
+            "required": ["id", "sshTarget"]
+          }
+        },
+        "copilotDeck.sshBinary": {
+          "type": "string",
+          "default": "ssh",
+          "description": "Path to the ssh executable (e.g. 'ssh' or 'C:\\Windows\\System32\\OpenSSH\\ssh.exe')."
+        },
+        "copilotDeck.sshConfigPath": {
+          "type": "string",
+          "default": "",
+          "description": "Custom path to SSH config file. Leave empty to use ~/.ssh/config."
+        },
+        "copilotDeck.useControlMaster": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable OpenSSH ControlMaster connection multiplexing on Linux/macOS for near-instant remote scans and file saves (automatically disabled on Windows)."
+        },
+        "copilotDeck.cliCommand": {
+          "type": "string",
+          "default": "copilot",
+          "description": "Command used to launch GitHub Copilot CLI on target hosts (e.g. 'copilot' or '~/.local/bin/copilot')."
+        },
+        "copilotDeck.cliExtraArgs": {
+          "type": "string",
+          "default": "",
+          "description": "Extra CLI flags appended when starting or resuming Copilot CLI sessions."
+        },
+        "copilotDeck.copilotHome": {
+          "type": "string",
+          "default": "~/.copilot",
+          "description": "Default Copilot CLI home directory on target hosts ($COPILOT_HOME)."
+        },
+        "copilotDeck.maxSessionsPerHost": {
+          "type": "number",
+          "default": 80,
+          "description": "Maximum number of recent sessions to scan per host."
+        },
+        "copilotDeck.autoRefreshSeconds": {
+          "type": "number",
+          "default": 30,
+          "description": "Auto-refresh interval in seconds (0 to disable)."
+        },
+        "copilotDeck.forkDelayMs": {
+          "type": "number",
+          "default": 2800,
+          "description": "Delay in milliseconds before sending '/fork <name>' to a newly opened fork terminal. Set to 0 to paste the command without auto-submitting."
+        },
+        "copilotDeck.sshTimeoutMs": {
+          "type": "number",
+          "default": 12000,
+          "description": "Timeout in milliseconds for non-interactive SSH scan and file operations."
+        },
+        "copilotDeck.groupByRepo": {
+          "type": "boolean",
+          "default": false,
+          "description": "Group sessions by repository inside each host in the sidebar tree."
+        },
+        "copilotDeck.useTmux": {
+          "type": "boolean",
+          "default": false,
+          "description": "Wrap remote Copilot CLI terminals in a named tmux session so sessions persist across SSH disconnects."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/*.test.js",
+    "package": "npx @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0"
+  }
+}
